@@ -28,3 +28,6 @@ def _get(path: str, email: str) -> dict:
 
 def get_profile(username: str, email: str) -> dict:
     return _get(f"player/{username}", email)
+
+def get_stats(username: str, email: str) -> dict:
+    return _get(f"player/{username}/stats", email)
