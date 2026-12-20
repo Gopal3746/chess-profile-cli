@@ -4,67 +4,20 @@ import sys
 
 from dotenv import load_dotenv
 
-from chesscli.api import ChessAPIError, NotFoundError, get_profile, get_stats
-from chesscli.constants import MODES
 from chesscli import __version__
-
-
-# ---------- display ----------
-
-def display_profile(profile: dict) -> None:
-    country = profile.get("country", "")
-    print(f"Username: {profile.get('username', 'N/A')}")
-    print(f"Name: {profile.get('name', 'N/A')}")
-    print(f"Title: {profile.get('title', 'None')}")
-    print(f"Followers: {profile.get('followers', 0)}")
-    print(f"Country: {country.rsplit('/', 1)[-1] if country else 'N/A'}")
-    print(f"Status: {profile.get('status', 'N/A')}")
-
-def summarize_mode(mode: dict) -> dict:
-    record = mode.get("record", {})
-    wins = record.get("win", 0)
-    losses = record.get("loss", 0)
-    draws = record.get("draw", 0)
-    games = wins + losses + draws
-
-    return {
-        "rating": mode.get("last", {}).get("rating", "N/A"),
-        "best": mode.get("best", {}).get("rating", "N/A"),
-        "best_game": mode.get("best", {}).get("game", "N/A"),
-        "wins": wins,
-        "losses": losses,
-        "draws": draws,
-        "games": games,
-        "win_pct": wins / games * 100 if games else 0,
-    }
-
-def display_stats(stats: dict) -> None:
-    print(f"{'Mode':<8}{'Rating':>8}{'Best':>8}{'Games':>10}{'Win %':>8}")
-    print("-" * 42)
-
-    for label, key in MODES.items():
-        mode = stats.get(key)
-        if not mode:
-            continue
-        s = summarize_mode(stats[key])
-        print(f"{label:<8}{s['rating']:>8}{s['best']:>8}{s['games']:>10,}{s['win_pct']:>7.1f}%")
-
-
-def display_stats_mode(stats: dict, label: str) -> None:
-    print(f"{'Mode':<8}{'Rating':>8}{'Best':>8}{'Games':>10}{'Win %':>8}")
-    print("-" * 42)
-    key = MODES[label]
-    if key not in stats:
-        print(f"No {label.lower()} games found.")
-        return
-
-    s = summarize_mode(stats[key])
-    print(f"{label}\n{'-' * 42}")
-    print(f"{'Rating:':<12}{s['rating']}")
-    print(f"{'Best:':<12}{s['best']}")
-    print(f"{'Best game:':<12}{s['best_game']}")
-    print(f"{'Record:':<12}{s['wins']:,}W / {s['losses']:,}L / {s['draws']:,}D")
-    print(f"{'Win rate:':<12}{s['win_pct']:.1f}% of {s['games']:,} games")
+from chesscli.api import (
+    ChessAPIError,
+    NotFoundError,
+    get_leaderboard,
+    get_profile,
+    get_stats,
+)
+from chesscli.display import (
+    display_leaderboard,
+    display_profile,
+    display_stats,
+    display_stats_mode,
+)
 
 # ---------- command handlers ----------
 
@@ -78,6 +31,10 @@ def cmd_stats(args: argparse.Namespace) -> None:
         display_stats_mode(stats, args.mode.capitalize())
         return
     display_stats(stats)
+
+def cmd_leaderboard(args: argparse.Namespace) -> None:
+    leaderboard = get_leaderboard(args.email)
+    display_leaderboard(leaderboard)
 
 # ---------- parser ----------
 
@@ -101,8 +58,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_stats.set_defaults(func=cmd_stats)
 
-    return parser
+    p_leaderboard = sub.add_parser("leaderboard", help="Show the leaderboard")
+    p_leaderboard.add_argument(
+        "--mode",
+        choices = ["bullet", "blitz", "rapid", "daily"],
+    )
+    p_leaderboard.set_defaults(func=cmd_leaderboard)
 
+    return parser
 
 # ---------- entry point ----------
 

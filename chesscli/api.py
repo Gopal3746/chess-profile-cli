@@ -1,5 +1,6 @@
 import requests
 from chesscli.constants import TIMEOUT
+from chesscli import __version__
 
 BASE_URL = "https://api.chess.com/pub/"
 
@@ -13,7 +14,7 @@ class NotFoundError(ChessAPIError):
 
 
 def _get(path: str, email: str) -> dict:
-    headers = {"User-Agent": f"chesscli/0.1 (contact: {email or 'unknown'})"}
+    headers = {"User-Agent": f"chesscli/{__version__} (contact: {email or 'unknown'})"}
     try:
         response = requests.get(f"{BASE_URL}{path}", headers=headers, timeout=TIMEOUT)
     except requests.exceptions.RequestException as e:
@@ -31,3 +32,6 @@ def get_profile(username: str, email: str) -> dict:
 
 def get_stats(username: str, email: str) -> dict:
     return _get(f"player/{username}/stats", email)
+
+def get_leaderboard(email: str) -> dict:
+    return _get("leaderboards", email)
