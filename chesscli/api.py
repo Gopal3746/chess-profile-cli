@@ -38,3 +38,7 @@ def get_stats(username: str, email: str) -> dict:
 
 def get_leaderboard(email: str) -> dict:
     return _get("leaderboards", email)
+
+def get_titled_players(title: str, email: str) -> dict:
+    players_with_title = _get(f"titled/{title}", email)
+    return players_with_title

@@ -95,3 +95,15 @@ def display_compare(name_1: str, stats_1: dict, name_2: str, stats_2: dict) -> N
         r1 = rating_1 if rating_1 is not None else "-"
         r2 = rating_2 if rating_2 is not None else "-"
         print(f"{label:<8}{r1:>{width}}{r2:>{width}}{diff:>8}")
+
+def display_titled_players(data: dict, title: str, limit: int) -> None:
+    usernames = data.get("players", [])
+    shown = usernames[:limit]
+
+    print(f"{len(usernames):,} {title} accounts on Chess.com")
+    if limit > len(usernames):
+        print(f"(only {len(usernames):,} available, showing all)")
+    print()
+
+    for name in shown:
+        print(name)
