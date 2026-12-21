@@ -17,6 +17,7 @@ from chesscli.display import (
     display_profile,
     display_stats,
     display_stats_mode,
+    display_compare,
 )
 
 # ---------- helpers ----------
@@ -50,8 +51,12 @@ def cmd_leaderboard(args: argparse.Namespace) -> None:
     leaderboard = get_leaderboard(args.email)
     display_leaderboard(leaderboard, args.mode.capitalize(), args.top)
 
-# ---------- parser ----------
+def cmd_compare(args: argparse.Namespace) -> None:
+    stats_1 = get_stats(args.username_1, args.email)
+    stats_2 = get_stats(args.username_2, args.email)
+    display_compare(args.username_1, stats_1, args.username_2, stats_2)
 
+# ---------- parser ----------
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="chesscli",
@@ -86,6 +91,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Number of players to show (default: 10, max: 50)",
     )
     p_leaderboard.set_defaults(func=cmd_leaderboard)
+
+    p_compare = sub.add_parser("compare", help="compare stats of two players")
+    p_compare.add_argument("username_1", help = "Username of the first player")
+    p_compare.add_argument("username_2", help = "Username of the second player")
+    p_compare.set_defaults(func=cmd_compare)
 
     return parser
 

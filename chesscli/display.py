@@ -73,3 +73,25 @@ def display_leaderboard(data: dict, label: str, limit: int = 10) -> None:
             f"{player['rank']:<4}{player.get('title', '-'):<6}{player['username']:<22}"
             f"{country:<9}{player['score']:>7}{win_pct:>7.1f}%"
         )
+
+def display_compare(name_1: str, stats_1: dict, name_2: str, stats_2: dict) -> None:
+    width = max(len(name_1), len(name_2), 8) + 2
+
+    print(f"{'Mode':<8}{name_1:>{width}}{name_2:>{width}}{'Diff':>8}")
+    print("-" * (16 + width * 2))
+
+    for label, key in MODES.items():
+        rating_1 = summarize_mode(stats_1[key])["rating"] if key in stats_1 else None
+        rating_2 = summarize_mode(stats_2[key])["rating"] if key in stats_2 else None
+
+        if rating_1 is None and rating_2 is None:
+            continue
+
+        if isinstance(rating_1, int) and isinstance(rating_2, int):
+            diff = f"{rating_1 - rating_2:+}"
+        else:
+            diff = "-"
+
+        r1 = rating_1 if rating_1 is not None else "-"
+        r2 = rating_2 if rating_2 is not None else "-"
+        print(f"{label:<8}{r1:>{width}}{r2:>{width}}{diff:>8}")

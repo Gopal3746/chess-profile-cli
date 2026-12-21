@@ -31,7 +31,10 @@ def get_profile(username: str, email: str) -> dict:
     return _get(f"player/{username}", email)
 
 def get_stats(username: str, email: str) -> dict:
-    return _get(f"player/{username}/stats", email)
+    try:
+        return _get(f"player/{username}/stats", email)
+    except NotFoundError:
+        raise NotFoundError(username) from None
 
 def get_leaderboard(email: str) -> dict:
     return _get("leaderboards", email)
