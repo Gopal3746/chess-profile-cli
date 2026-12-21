@@ -1,4 +1,4 @@
-from chesscli.constants import MODES
+from chesscli.constants import MODES, LEADERBOARD_MODES
 
 def display_profile(profile: dict) -> None:
     country = profile.get("country", "")
@@ -55,5 +55,21 @@ def display_stats_mode(stats: dict, label: str) -> None:
     print(f"{'Record:':<12}{s['wins']:,}W / {s['losses']:,}L / {s['draws']:,}D")
     print(f"{'Win rate:':<12}{s['win_pct']:.1f}% of {s['games']:,} games")
 
-def display_leaderboard(leaderboard: dict):
-    print(leaderboard)
+def display_leaderboard(data: dict, label: str, limit: int = 10) -> None:
+    players = data.get(LEADERBOARD_MODES[label], [])
+
+    print(f"{label}: Top {limit}\n")
+    print(f"{'#':<4}{'Title':<6}{'Username':<22}{'Country':<9}{'Rating':>7}{'Win %':>8}")
+    print("-" * 56)
+
+    for player in players[:limit]:
+        country = player.get("country", "")
+        country = country.rsplit("/", 1)[-1] if country else "-"
+        wins = player.get("win_count", 0)
+        games = wins + player.get("loss_count", 0) + player.get("draw_count", 0)
+        win_pct = wins / games * 100 if games else 0
+
+        print(
+            f"{player['rank']:<4}{player.get('title', '-'):<6}{player['username']:<22}"
+            f"{country:<9}{player['score']:>7}{win_pct:>7.1f}%"
+        )

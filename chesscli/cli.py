@@ -19,6 +19,20 @@ from chesscli.display import (
     display_stats_mode,
 )
 
+# ---------- helpers ----------
+def less_than_50(value: str) -> int:
+    try:
+        ivalue = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{value}' is not a valid integer")
+
+    if ivalue >= 50:
+        raise argparse.ArgumentTypeError(
+            f"{ivalue} is invalid; value must be less than 50"
+        )
+
+    return ivalue
+
 # ---------- command handlers ----------
 
 def cmd_profile(args: argparse.Namespace) -> None:
@@ -34,7 +48,7 @@ def cmd_stats(args: argparse.Namespace) -> None:
 
 def cmd_leaderboard(args: argparse.Namespace) -> None:
     leaderboard = get_leaderboard(args.email)
-    display_leaderboard(leaderboard)
+    display_leaderboard(leaderboard, args.mode.capitalize(), args.top)
 
 # ---------- parser ----------
 
@@ -61,7 +75,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_leaderboard = sub.add_parser("leaderboard", help="Show the leaderboard")
     p_leaderboard.add_argument(
         "--mode",
-        choices = ["bullet", "blitz", "rapid", "daily"],
+            choices=["bullet", "blitz", "rapid", "daily"],
+            default="bullet",
+            help="Leaderboard category (default: bullet)",
+    )
+    p_leaderboard.add_argument(
+        "--top", "-n",
+        type = less_than_50,
+        default=10,
+        help="Number of players to show (default: 10, max: 50)",
     )
     p_leaderboard.set_defaults(func=cmd_leaderboard)
 
