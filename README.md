@@ -2,7 +2,7 @@
 
 Explore Chess.com players, leaderboards and puzzles from your terminal.
 
-https://github.com/user-attachments/assets/YOUR-VIDEO-ID
+https://github.com/user-attachments/assets/1410c33d-f7eb-47ec-8ba6-0a996f08f5ba
 
 ## Features
 
