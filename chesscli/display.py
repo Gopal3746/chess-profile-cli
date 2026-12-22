@@ -1,4 +1,7 @@
-from chesscli.constants import MODES, LEADERBOARD_MODES
+from datetime import datetime, timezone
+
+from chesscli.constants import LEADERBOARD_MODES, MODES
+
 
 def display_profile(profile: dict) -> None:
     country = profile.get("country", "")
@@ -107,3 +110,35 @@ def display_titled_players(data: dict, title: str, limit: int) -> None:
 
     for name in shown:
         print(name)
+
+def get_date(ts: int) -> str:
+    formatted_date = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%b %d, %Y")
+    return formatted_date
+
+def display_puzzle(puzzle: dict, show_solution: bool = False) -> None:
+    fields = puzzle.get("fen", "").split()
+    if len(fields) < 2:
+        print("Puzzle data is missing a valid position.")
+        return
+
+    board, side = fields[0], fields[1]
+    turn = "White" if side == "w" else "Black"
+
+    print(puzzle.get("title", "Daily Puzzle"))
+    print(f"{get_date(puzzle['publish_time'])} · {turn} to move\n")
+
+    for index, rank in enumerate(board.split("/")):
+        squares = []
+        for ch in rank:
+            if ch.isdigit():
+                squares.extend(["."] * int(ch))
+            else:
+                squares.append(ch)
+        print(f"  {8 - index}  {' '.join(squares)}")
+    print("     a b c d e f g h\n")
+
+    print(f"Solve it: {puzzle.get('url', 'N/A')}")
+
+    if show_solution:
+        moves = puzzle.get("pgn", "").split("\n\n")[-1].strip()
+        print(f"\nSolution: {moves}")

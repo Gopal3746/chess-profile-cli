@@ -1,6 +1,7 @@
 import requests
-from chesscli.constants import TIMEOUT
+
 from chesscli import __version__
+from chesscli.constants import TIMEOUT
 
 BASE_URL = "https://api.chess.com/pub/"
 
@@ -42,3 +43,7 @@ def get_leaderboard(email: str) -> dict:
 def get_titled_players(title: str, email: str) -> dict:
     players_with_title = _get(f"titled/{title}", email)
     return players_with_title
+
+def get_puzzle(email: str) -> dict:
+    puzzle = _get("puzzle", email)
+    return puzzle

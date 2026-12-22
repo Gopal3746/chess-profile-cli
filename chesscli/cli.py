@@ -10,17 +10,20 @@ from chesscli.api import (
     NotFoundError,
     get_leaderboard,
     get_profile,
+    get_puzzle,
     get_stats,
-    get_titled_players
+    get_titled_players,
 )
 from chesscli.display import (
+    display_compare,
     display_leaderboard,
     display_profile,
+    display_puzzle,
     display_stats,
     display_stats_mode,
-    display_compare,
-    display_titled_players
+    display_titled_players,
 )
+
 
 # ---------- helpers ----------
 def less_than_50(value: str) -> int:
@@ -61,6 +64,10 @@ def cmd_compare(args: argparse.Namespace) -> None:
 def cmd_titled(args: argparse.Namespace) -> None:
     titled_players = get_titled_players(args.title, args.email)
     display_titled_players(titled_players, args.title, args.top)
+
+def cmd_puzzle(args: argparse.Namespace) -> None:
+    puzzle = get_puzzle(args.email)
+    display_puzzle(puzzle, args.solution)
 
 # ---------- parser ----------
 def build_parser() -> argparse.ArgumentParser:
@@ -117,6 +124,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Number of players to show (default: 10)",
     )
     p_titled.set_defaults(func=cmd_titled)
+
+    p_puzzle = sub.add_parser("puzzle", help="get todays puzzle")
+    p_puzzle.add_argument(
+        "--solution",
+        action="store_true"
+    )
+    p_puzzle.set_defaults(func=cmd_puzzle)
 
     return parser
 
